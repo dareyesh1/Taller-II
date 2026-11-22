@@ -2,7 +2,10 @@ package com.taller.ii.gui;
 
 import com.taller.ii.clases.ClonarImagen;
 import com.taller.ii.clases.GenerarImagenes;
+import com.taller.ii.clases.Histograma;
 import com.taller.ii.clases.Transferencia2;
+import com.taller.ii.clases.matrizcolor.Matrices;
+import com.taller.ii.clases.matrizcolor.MatrizColores;
 import com.taller.ii.tareas.EscalaDeGrises;
 import com.taller.ii.tareas.ImagenesColorTransparencia;
 import com.taller.ii.tareas.ImagenGrisAColor;
@@ -24,7 +27,6 @@ import javafx.stage.Stage;
 import javafx.scene.paint.Color;
 
 import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -84,7 +86,11 @@ public class TallerIIApp extends Application {
 
         CONVOLUCIONES("Filtros de convolución"),
 
-        LAPLACIANO("Laplaciano 3x3");
+        LAPLACIANO("Laplaciano 3x3"),
+
+        MATRICES_COLOR("Matrices de color"),
+
+        HISTOGRAMA("Histograma RGB");
 
         private final String nombre;
 
@@ -95,6 +101,26 @@ public class TallerIIApp extends Application {
         @Override
         public String toString() {
             return nombre;
+        }
+    }
+
+    /** Opciones visibles del selector y sus matrices asociadas. */
+    private enum MatrizColorOpcion {
+
+        IDENTIDAD("Identidad", Matrices.identidad),
+        BRILLO_SUMATIVO("Brillo sumativo", Matrices.brilloSumativo),
+        BRILLO_MULTIPLICATIVO("Brillo multiplicativo", Matrices.brilloMultiplicativo),
+        GRIS_SUMATIVO_ALPHA("Gris sumativo (con alfa)", Matrices.grisSumativoAlpha),
+        GRIS_MULTIPLICATIVO_ALPHA("Gris multiplicativo (con alfa)", Matrices.grisMultiplicativoAlpha),
+        SEPIA_SUMATIVO_ALPHA("Sepia sumativo (con alfa)", Matrices.sepiaSumativoAlpha),
+        SEPIA_MULTIPLICATIVO_ALPHA("Sepia multiplicativo (con alfa)", Matrices.sepiaMultiplicativoAlpha);
+
+        private final String nombre;
+        private final float[][] matriz;
+
+        MatrizColorOpcion(String nombre, float[][] matriz) {
+            this.nombre = nombre;
+            this.matriz = matriz;
         }
     }
 
@@ -508,6 +534,23 @@ public class TallerIIApp extends Application {
 
                 break;
 
+            case MATRICES_COLOR:
+
+                for (MatrizColorOpcion opcion : MatrizColorOpcion.values()) {
+                    selectorOpcion.getItems().add(opcion.nombre);
+                }
+
+                break;
+
+            case HISTOGRAMA:
+
+                selectorOpcion.getItems().addAll(
+                        "Histograma normal (líneas RGB)",
+                        "Histograma en barras RGB"
+                );
+
+                break;
+
             default:
 
                 selectorOpcion.getItems().add("Predeterminado");
@@ -725,12 +768,41 @@ public class TallerIIApp extends Application {
                         128
                 );
 
+            case MATRICES_COLOR:
+
+                return MatrizColores.aplicarMatriz(
+                        original,
+                        obtenerMatrizColor(opcion)
+                );
+
+            case HISTOGRAMA:
+
+                boolean mostrarBarras = opcion.contains("barras");
+
+                return Histograma.generarHistograma(
+                        original,
+                        mostrarBarras
+                );
+
             default:
 
                 throw new IllegalArgumentException(
                         "La tarea seleccionada no está implementada."
                 );
         }
+    }
+
+    private float[][] obtenerMatrizColor(String nombreOpcion) {
+
+        for (MatrizColorOpcion opcion : MatrizColorOpcion.values()) {
+            if (opcion.nombre.equals(nombreOpcion)) {
+                return opcion.matriz;
+            }
+        }
+
+        throw new IllegalArgumentException(
+                "No se encontró la matriz de color seleccionada: " + nombreOpcion
+        );
     }
 
     private int obtenerNiveles(String opcion) {
