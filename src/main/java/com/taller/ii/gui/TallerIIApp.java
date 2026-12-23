@@ -2,7 +2,7 @@ package com.taller.ii.gui;
 
 import com.taller.ii.clases.ClonarImagen;
 import com.taller.ii.clases.GenerarImagenes;
-import com.taller.ii.clases.Histograma;
+import com.taller.ii.clases.histograma.Histograma;
 import com.taller.ii.clases.Transferencia2;
 import com.taller.ii.clases.matrizcolor.Matrices;
 import com.taller.ii.clases.matrizcolor.MatrizColores;

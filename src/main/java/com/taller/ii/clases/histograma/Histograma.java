@@ -1,4 +1,4 @@
-package com.taller.ii.clases;
+package com.taller.ii.clases.histograma;
 
 import javax.imageio.ImageIO;
 import java.awt.BasicStroke;
@@ -11,16 +11,7 @@ import java.io.File;
 import java.text.NumberFormat;
 import java.util.Arrays;
 
-/**
- * Calcula y dibuja histogramas RGB de una imagen.
- *
- * Ofrece dos representaciones:
- *  - Histograma normal: tres curvas superpuestas (rojo, verde y azul).
- *  - Histograma de barras: tres barras agrupadas por cada intensidad.
- *
- * El histograma considera las intensidades RGB (0 a 255). El canal alfa
- * no interviene en el conteo.
- */
+
 public final class Histograma {
 
     private static final int ANCHO_GRAFICO = 1024;
@@ -41,13 +32,7 @@ public final class Histograma {
         // Clase de utilidades: no requiere instancias.
     }
 
-    /**
-     * Genera un histograma RGB de líneas o de barras.
-     *
-     * @param imagen imagen cuyos canales RGB serán analizados
-     * @param barras true para barras agrupadas; false para líneas
-     * @return imagen con el gráfico generado
-     */
+
     public static BufferedImage generarHistograma(
             BufferedImage imagen,
             boolean barras
